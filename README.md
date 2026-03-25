@@ -2,6 +2,61 @@
 
 A multi-tool search agent built on the [NVIDIA NeMo Agent Toolkit (NAT)](https://github.com/NVIDIA/NeMo-Agent-Toolkit), evaluated using NAT's trajectory and RAGAS evaluation framework.
 
+## What is NeMo Agent Toolkit (NAT)?
+
+[NVIDIA NeMo Agent Toolkit](https://github.com/NVIDIA/NeMo-Agent-Toolkit) is an open-source framework for building, connecting, and evaluating AI agents. It provides:
+
+- **Declarative YAML configuration** -- Define your agent's LLMs, tools, and workflow in config files instead of code. Swap models or add tools without changing Python.
+- **Built-in ReAct agent loop** -- The agent reasons step-by-step: observe the question, decide which tool to call, observe the result, repeat until it has an answer.
+- **Plugin architecture** -- Register custom tools with a decorator (`@register_function`). NAT discovers them automatically via Python entry points.
+- **Integrated evaluation** -- Run `nat eval` to score your agent against a dataset using trajectory evaluation and RAGAS metrics. No custom eval harness needed.
+
+### Why NAT?
+
+Most agent frameworks (LangChain, CrewAI, etc.) help you *build* agents but leave evaluation as an afterthought. NAT packages both together -- you define your agent and its eval pipeline in the same config. This makes it practical to iterate on tool design and immediately measure the impact, which is the workflow this project demonstrates.
+
+## What is RAGAS?
+
+[RAGAS](https://docs.ragas.io/) (Retrieval Augmented Generation Assessment) is an open-source library for LLM-as-judge evaluation. While originally designed for RAG pipelines, its metrics generalize to any system where an LLM produces answers from retrieved context -- including tool-calling agents like this one.
+
+NAT integrates RAGAS out of the box -- you specify the metric name in YAML and NAT handles the rest.
+
+## Evaluation Metrics
+
+This project evaluates the agent on three dimensions, each targeting a different aspect of agent quality:
+
+### 1. Trajectory (tool usage quality)
+
+**What it measures:** Did the agent use the right tools, in the right order, with the right inputs?
+
+A judge LLM (Claude Sonnet) reviews the agent's full chain of decisions -- every tool call, every intermediate reasoning step -- and scores it on a 0-1 scale. This goes beyond "did it get the right answer" to evaluate *how* it got there.
+
+**Example:** For "What is 245 * 17?", the agent answered correctly (4165) but scored 0.50 because it used GPT-4o's training data instead of calling the `calculator` tool. Right answer, wrong process.
+
+**Why it matters:** In production, you want agents that follow predictable, auditable tool-use patterns -- not ones that sometimes use tools and sometimes guess from training data.
+
+**Dataset:** All 18 questions (no reference answer needed -- the judge evaluates the decision chain itself).
+
+### 2. Correctness (answer accuracy)
+
+**What it measures:** Does the agent's final answer match the expected reference answer?
+
+Uses RAGAS `AnswerAccuracy`, which has the judge LLM compare the agent's response against a reference answer semantically rather than by exact string match. "Tokyo is the capital of Japan" and "The capital of Japan is Tokyo" both score high.
+
+**Limitation:** The judge can be overly strict on surface-level details. In our eval, the agent said Mount Everest is "8,848.86 meters" (the precise 2020 survey figure) while the reference said "8,849 meters" -- and scored 0.50 for the 0.14m difference.
+
+**Dataset:** 13 questions (only those with deterministic reference answers -- excludes current events and time-dependent questions).
+
+### 3. Groundedness (faithfulness)
+
+**What it measures:** Is the agent's answer actually supported by the context it retrieved, or did it hallucinate?
+
+Uses RAGAS `ResponseGroundedness`, which checks whether every claim in the agent's response can be traced back to the tool outputs it received. An agent that searches for "population of France" and gets back "68 million" but then says "70 million" would score low.
+
+**Why it matters:** This is the hallucination detector. A grounded agent only says what its tools told it. Our agent scored **1.00** -- it never hallucinated, every answer was supported by retrieved context.
+
+**Dataset:** 13 questions (same subset as correctness).
+
 ## Architecture
 
 - **Agent model:** GPT-4o via OpenRouter
