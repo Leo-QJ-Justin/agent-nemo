@@ -1,0 +1,128 @@
+[
+  {
+    "id": "calc_basic",
+    "question": "What is 245 * 17?",
+    "answer": "4165",
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["calculator"]
+  },
+  {
+    "id": "calc_complex",
+    "question": "What is (350 + 150) / 4 * 3?",
+    "answer": "375",
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["calculator"]
+  },
+  {
+    "id": "datetime_basic",
+    "question": "What is today's date?",
+    "answer": null,
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["current_datetime"]
+  },
+  {
+    "id": "reader_basic",
+    "question": "Summarize the content at https://en.wikipedia.org/wiki/Turing_machine",
+    "answer": "A Turing machine is a mathematical model of computation describing an abstract machine that manipulates symbols on a strip of tape according to a table of rules.",
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["webpage_reader"]
+  },
+  {
+    "id": "search_current_events",
+    "question": "What were the major tech industry headlines this week?",
+    "answer": null,
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["tavily_search"]
+  },
+  {
+    "id": "search_recent",
+    "question": "Who won the most recent FIFA World Cup and what was the final score?",
+    "answer": "Argentina won the 2022 FIFA World Cup, defeating France in the final.",
+    "category": "tool_selection_unambiguous",
+    "expected_tools": ["tavily_search"]
+  },
+  {
+    "id": "ambig_factual_1",
+    "question": "What is the population of France?",
+    "answer": "Approximately 68 million people.",
+    "category": "tool_selection_ambiguous",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "ambig_factual_2",
+    "question": "Who wrote Hamlet?",
+    "answer": "William Shakespeare wrote Hamlet.",
+    "category": "tool_selection_ambiguous",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "ambig_factual_3",
+    "question": "What is the capital of Japan?",
+    "answer": "Tokyo is the capital of Japan.",
+    "category": "tool_selection_ambiguous",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "ambig_science",
+    "question": "What is the speed of light in meters per second?",
+    "answer": "The speed of light is approximately 299,792,458 meters per second.",
+    "category": "tool_selection_ambiguous",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "chain_search_calc",
+    "question": "What is the current population of Tokyo divided by 3?",
+    "answer": null,
+    "category": "tool_chaining",
+    "expected_tools": ["tavily_search", "calculator"]
+  },
+  {
+    "id": "chain_datetime_search",
+    "question": "What significant historical events happened on today's date in history?",
+    "answer": null,
+    "category": "tool_chaining",
+    "expected_tools": ["current_datetime", "tavily_search"]
+  },
+  {
+    "id": "chain_search_reader",
+    "question": "Find the official Python documentation page for the asyncio module and summarize its key features.",
+    "answer": "asyncio is a library to write concurrent code using the async/await syntax. It provides event loops, coroutines, tasks, and synchronization primitives.",
+    "category": "tool_chaining",
+    "expected_tools": ["tavily_search", "webpage_reader"]
+  },
+  {
+    "id": "chain_wiki_calc",
+    "question": "Look up the height of Mount Everest in meters and calculate what half that height would be.",
+    "answer": "Mount Everest is 8,849 meters tall. Half of that is 4,424.5 meters.",
+    "category": "tool_chaining",
+    "expected_tools": ["wikipedia_lookup", "calculator"]
+  },
+  {
+    "id": "chain_triple",
+    "question": "Search for the current price of gold per ounce in USD, then calculate the cost of 2.5 ounces.",
+    "answer": null,
+    "category": "tool_chaining",
+    "expected_tools": ["tavily_search", "calculator"]
+  },
+  {
+    "id": "ground_person",
+    "question": "What programming languages did Guido van Rossum create and when?",
+    "answer": "Guido van Rossum created Python, first released in 1991.",
+    "category": "groundedness",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "ground_org",
+    "question": "When was NVIDIA founded and who are the co-founders?",
+    "answer": "NVIDIA was founded in January 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+    "category": "groundedness",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  },
+  {
+    "id": "ground_no_hallucinate",
+    "question": "What is the Schwartz-Zippel lemma and what is it used for?",
+    "answer": "The Schwartz-Zippel lemma is a result in mathematics about polynomial identity testing. It provides a probabilistic method for verifying whether a polynomial is identically zero.",
+    "category": "groundedness",
+    "expected_tools": ["wikipedia_lookup", "tavily_search"]
+  }
+]

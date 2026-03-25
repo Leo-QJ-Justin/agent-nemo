@@ -1,0 +1,27 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools >= 64"]
+
+[project]
+name = "agent-nemo"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "nvidia-nat[langchain,profiling]",
+    "tavily-python",
+    "httpx",
+    "beautifulsoup4",
+    "numexpr",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.entry-points.'nat.components']
+agent_nemo = "agent_nemo.register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

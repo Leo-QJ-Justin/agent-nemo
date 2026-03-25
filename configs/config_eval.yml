@@ -1,0 +1,54 @@
+# searchagent-nemo trajectory evaluation
+# Uses all 18 questions (no reference answer needed)
+# Duplicates workflow config from config.yml (NAT limitation — keep both in sync)
+
+llms:
+  agent_llm:
+    _type: openai
+    model_name: openai/gpt-4o
+    base_url: https://openrouter.ai/api/v1
+    temperature: 0.0
+
+  judge_llm:
+    _type: openai
+    model_name: anthropic/claude-sonnet-4
+    base_url: https://openrouter.ai/api/v1
+    temperature: 0.0
+
+functions:
+  tavily_search:
+    _type: tavily_search
+    max_results: 3
+
+  wikipedia_lookup:
+    _type: wikipedia_lookup
+
+  current_datetime:
+    _type: current_datetime
+
+  calculator:
+    _type: calculator
+
+  webpage_reader:
+    _type: webpage_reader
+    max_chars: 5000
+
+workflow:
+  _type: react_agent
+  tool_names: [tavily_search, wikipedia_lookup, current_datetime, calculator, webpage_reader]
+  llm_name: agent_llm
+  verbose: true
+  parse_agent_response_max_retries: 3
+
+eval:
+  general:
+    output_dir: ./eval_output
+    verbose: true
+    dataset:
+      _type: json
+      file_path: ./data/eval_dataset.json
+
+  evaluators:
+    tool_usage:
+      _type: trajectory
+      llm_name: judge_llm

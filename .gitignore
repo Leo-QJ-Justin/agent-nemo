@@ -1,0 +1,13 @@
+plans/
+.env
+eval_output/
+eval_output_correctness/
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+*.pyc
+uv.lock
+docs/superpowers/
